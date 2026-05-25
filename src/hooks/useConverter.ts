@@ -7,26 +7,28 @@ import { useSelectedCurrencies } from './useSelectedCurrencies';
 
 type Amounts = Record<string, string>;
 
+function propagate(
+  sourceCode: string,
+  value: number,
+  codes: string[],
+  ratesNow: Record<string, number>,
+): Amounts {
+  const next: Amounts = {};
+  for (const code of codes) {
+    if (code === sourceCode) continue;
+    const converted = convert(value, ratesNow[sourceCode] ?? 0, ratesNow[code] ?? 0);
+    next[code] = formatAmount(code, converted);
+  }
+  return next;
+}
+
 export function useConverter() {
   const selected = useSelectedCurrencies();
   // Seed synchronously so first render can already convert (iOS parity).
   const [rates, setRates] = useState<Record<string, number>>(() => ({ ...FALLBACK_RATES }));
   const [amounts, setAmounts] = useState<Amounts>({});
-  const [isLoading, setIsLoading] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
   const [editingCode, setEditingCode] = useState<string | null>(null);
-
-  const propagate = useCallback(
-    (sourceCode: string, value: number, codes: string[], ratesNow: Record<string, number>): Amounts => {
-      const next: Amounts = {};
-      for (const code of codes) {
-        if (code === sourceCode) continue;
-        const converted = convert(value, ratesNow[sourceCode] ?? 0, ratesNow[code] ?? 0);
-        next[code] = formatAmount(code, converted);
-      }
-      return next;
-    },
-    [],
-  );
 
   const setAmount = useCallback(
     (code: string, raw: string) => {
@@ -43,7 +45,7 @@ export function useConverter() {
         return next;
       });
     },
-    [rates, selected.codes, propagate],
+    [rates, selected.codes],
   );
 
   const refreshRates = useCallback(async () => {
@@ -63,7 +65,7 @@ export function useConverter() {
     } finally {
       setIsLoading(false);
     }
-  }, [editingCode, selected.codes, propagate]);
+  }, [editingCode, selected.codes]);
 
   // Initial fetch.
   useEffect(() => {
@@ -85,18 +87,17 @@ export function useConverter() {
   const addCurrency = useCallback(
     (code: string) => {
       selected.add(code);
-      if (editingCode) {
-        const text = amounts[editingCode];
-        if (text) {
-          const value = Number(text);
-          if (Number.isFinite(value)) {
-            const converted = convert(value, rates[editingCode] ?? 0, rates[code] ?? 0);
-            setAmounts((prev) => ({ ...prev, [code]: formatAmount(code, converted) }));
-          }
-        }
-      }
+      setAmounts((prev) => {
+        if (!editingCode) return prev;
+        const text = prev[editingCode];
+        if (!text) return prev;
+        const value = Number(text);
+        if (!Number.isFinite(value)) return prev;
+        const converted = convert(value, rates[editingCode] ?? 0, rates[code] ?? 0);
+        return { ...prev, [code]: formatAmount(code, converted) };
+      });
     },
-    [selected, editingCode, amounts, rates],
+    [selected, editingCode, rates],
   );
 
   const removeCurrency = useCallback(
