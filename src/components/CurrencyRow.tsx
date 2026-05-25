@@ -130,7 +130,7 @@ export function CurrencyRow({
   }
 
   return (
-    <li className="flex items-center gap-3 py-2 px-3">
+    <div className="flex items-center gap-3 py-2 px-3">
       <span className="text-2xl">{currency.flag}</span>
       <div className="flex flex-col">
         <span className="font-semibold">{currency.code}</span>
@@ -182,6 +182,6 @@ export function CurrencyRow({
           </button>
         )}
       </div>
-    </li>
+    </div>
   );
 }

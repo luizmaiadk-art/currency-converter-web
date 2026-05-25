@@ -22,7 +22,7 @@ describe('App integration', () => {
     await userEvent.type(usd, '100');
     await waitFor(() => {
       const eur = screen.getByLabelText('EUR amount') as HTMLInputElement;
-      expect(eur.value === '92.00' || screen.getByText('92.00')).toBeTruthy();
+      expect(eur.value).toBe('92.00');
     });
   });
 });

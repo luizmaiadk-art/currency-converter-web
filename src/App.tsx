@@ -18,7 +18,7 @@ function SortableItem({ id, children }: { id: string; children: React.ReactNode 
     opacity: isDragging ? 0.5 : 1,
   };
   return (
-    <div ref={setNodeRef} style={style} {...attributes} {...listeners} className="group">
+    <div ref={setNodeRef} style={style} {...attributes} {...listeners} className="group" role="listitem">
       {children}
     </div>
   );
@@ -32,16 +32,17 @@ export function App() {
 
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 5 } }));
 
+  const { selectedCodes, reorder } = conv;
   const handleDragEnd = useCallback(
     (event: DragEndEvent) => {
       const { active, over } = event;
       if (!over || active.id === over.id) return;
-      const from = conv.selectedCodes.indexOf(String(active.id));
-      const to = conv.selectedCodes.indexOf(String(over.id));
+      const from = selectedCodes.indexOf(String(active.id));
+      const to = selectedCodes.indexOf(String(over.id));
       if (from === -1 || to === -1) return;
-      conv.reorder(from, to);
+      reorder(from, to);
     },
-    [conv],
+    [selectedCodes, reorder],
   );
 
   const available = ALL_CURRENCIES.filter((c) => !conv.selectedCodes.includes(c.code));
@@ -60,7 +61,7 @@ export function App() {
         {editMode ? (
           <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
             <SortableContext items={conv.selectedCodes} strategy={verticalListSortingStrategy}>
-              <ul>
+              <div role="list">
                 {rows.map((c) => (
                   <SortableItem key={c.code} id={c.code}>
                     <CurrencyRow
@@ -76,13 +77,13 @@ export function App() {
                     />
                   </SortableItem>
                 ))}
-              </ul>
+              </div>
             </SortableContext>
           </DndContext>
         ) : (
-          <ul>
+          <div role="list">
             {rows.map((c) => (
-              <div key={c.code} className="group">
+              <div key={c.code} className="group" role="listitem">
                 <CurrencyRow
                   currency={c}
                   amount={conv.amounts[c.code] ?? ''}
@@ -92,11 +93,11 @@ export function App() {
                   onAmountChanged={(t) => conv.setAmount(c.code, t)}
                   onFocus={() => conv.focus(c.code)}
                   onBlur={() => conv.blur()}
-                  onRemove={() => conv.removeCurrency(c.code)}
+                  onRemove={editMode ? () => conv.removeCurrency(c.code) : undefined}
                 />
               </div>
             ))}
-          </ul>
+          </div>
         )}
         <div className="p-3">
           <button
