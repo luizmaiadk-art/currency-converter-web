@@ -39,10 +39,12 @@ export function CurrencyRow({
   const [localText, setLocalText] = useState(amount);
   const [shouldClearOnInput, setShouldClearOnInput] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
+  const localTextRef = useRef(localText);
+  useEffect(() => { localTextRef.current = localText; }, [localText]);
 
   const symbol = CURRENCY_SYMBOLS[currency.code] ?? currency.code;
   const isSuffix = SUFFIX_SET.has(currency.code);
-  const hasValue = localText !== '' && localText !== '0';
+  const hasValue = localText !== '';
   const expr = isExpression(localText);
 
   // Sync external amount when not focused (matches iOS .onChange(of: amount)).
@@ -93,11 +95,12 @@ export function CurrencyRow({
   }
 
   function resolveExpression() {
-    if (!isExpression(localText)) return;
-    let expr = localText;
-    const last = expr[expr.length - 1];
-    if (last && OPERATOR_CHARS.has(last)) expr = expr.slice(0, -1);
-    const result = evaluateExpression(expr);
+    const text = localTextRef.current;
+    if (!isExpression(text)) return;
+    let exprText = text;
+    const last = exprText[exprText.length - 1];
+    if (last && OPERATOR_CHARS.has(last)) exprText = exprText.slice(0, -1);
+    const result = evaluateExpression(exprText);
     if (result !== null) {
       const formatted = formatResult(currency.code, result);
       setLocalText(formatted);
@@ -138,7 +141,6 @@ export function CurrencyRow({
           ref={inputRef}
           type="text"
           inputMode="decimal"
-          role="textbox"
           aria-label={`${currency.code} amount`}
           className={`w-32 text-right font-bold tabular-nums bg-transparent outline-none ${
             hasValue ? 'opacity-0 absolute inset-0' : ''
