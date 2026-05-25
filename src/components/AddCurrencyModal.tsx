@@ -41,6 +41,7 @@ export function AddCurrencyModal({ open, availableCurrencies, onAdd, onClose }: 
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
+            onKeyDown={(e) => { if (e.key === 'Escape') onClose(); }}
             placeholder="Search currencies"
             className="w-full bg-neutral-100 dark:bg-neutral-800 rounded-lg px-3 py-2 outline-none"
             autoFocus
