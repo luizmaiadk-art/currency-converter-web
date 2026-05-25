@@ -74,6 +74,7 @@ export function App() {
                       onFocus={() => conv.focus(c.code)}
                       onBlur={() => conv.blur()}
                       onRemove={() => conv.removeCurrency(c.code)}
+                      isEditMode={editMode}
                     />
                   </SortableItem>
                 ))}
@@ -93,7 +94,6 @@ export function App() {
                   onAmountChanged={(t) => conv.setAmount(c.code, t)}
                   onFocus={() => conv.focus(c.code)}
                   onBlur={() => conv.blur()}
-                  onRemove={editMode ? () => conv.removeCurrency(c.code) : undefined}
                 />
               </div>
             ))}

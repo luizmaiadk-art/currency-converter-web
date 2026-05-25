@@ -19,6 +19,7 @@ interface Props {
   onFocus: () => void;
   onBlur: () => void;
   onRemove?: () => void;
+  isEditMode?: boolean;
 }
 
 function formatResult(code: string, n: number): string {
@@ -35,6 +36,7 @@ export function CurrencyRow({
   onFocus,
   onBlur,
   onRemove,
+  isEditMode,
 }: Props) {
   const [localText, setLocalText] = useState(amount);
   const [shouldClearOnInput, setShouldClearOnInput] = useState(false);
@@ -90,7 +92,7 @@ export function CurrencyRow({
     }
     setLocalText(next);
     if (!isExpression(next)) {
-      onAmountChanged(next);
+      onAmountChanged(next.replace(',', '.'));
     }
   }
 
@@ -176,7 +178,7 @@ export function CurrencyRow({
             type="button"
             aria-label={`Remove ${currency.code}`}
             onClick={onRemove}
-            className="opacity-0 group-hover:opacity-100 focus:opacity-100 text-neutral-400 hover:text-red-500 ml-1"
+            className={`${isEditMode ? 'opacity-100' : 'opacity-0 group-hover:opacity-100 focus:opacity-100'} text-neutral-400 hover:text-red-500 ml-1`}
           >
             ×
           </button>
