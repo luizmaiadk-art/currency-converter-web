@@ -144,8 +144,8 @@ export function CurrencyRow({
           type="text"
           inputMode="decimal"
           aria-label={`${currency.code} amount`}
-          className={`w-32 text-right font-bold tabular-nums bg-transparent outline-none ${
-            hasValue ? 'opacity-0 absolute inset-0' : ''
+          className={`text-right font-bold tabular-nums bg-transparent outline-none ${
+            hasValue ? 'opacity-0 absolute inset-0' : 'w-32'
           }`}
           value={localText}
           placeholder="0"

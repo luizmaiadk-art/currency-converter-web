@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { FALLBACK_RATES } from '../data/fallbackRates';
 import { fetchRates } from '../services/exchangeRateService';
 import { convert } from '../logic/conversion';
@@ -29,6 +29,7 @@ export function useConverter() {
   const [amounts, setAmounts] = useState<Amounts>({});
   const [isLoading, setIsLoading] = useState(true);
   const [editingCode, setEditingCode] = useState<string | null>(null);
+  const lastSourceRef = useRef<{ code: string; value: number } | null>(null);
 
   const setAmount = useCallback(
     (code: string, raw: string) => {
@@ -41,6 +42,7 @@ export function useConverter() {
         }
         const value = Number(raw);
         if (!Number.isFinite(value)) return next;
+        lastSourceRef.current = { code, value };
         Object.assign(next, propagate(code, value, selected.codes, rates));
         return next;
       });
@@ -53,19 +55,15 @@ export function useConverter() {
     try {
       const next = await fetchRates(true);
       setRates(next);
-      // If currently editing a numeric value, re-derive other rows with the new rates.
       setAmounts((prev) => {
-        if (!editingCode) return prev;
-        const text = prev[editingCode];
-        if (!text) return prev;
-        const value = Number(text);
-        if (!Number.isFinite(value)) return prev;
-        return { ...prev, ...propagate(editingCode, value, selected.codes, next) };
+        const source = lastSourceRef.current;
+        if (!source) return prev;
+        return { ...prev, ...propagate(source.code, source.value, selected.codes, next) };
       });
     } finally {
       setIsLoading(false);
     }
-  }, [editingCode, selected.codes]);
+  }, [selected.codes]);
 
   // Initial fetch.
   useEffect(() => {
